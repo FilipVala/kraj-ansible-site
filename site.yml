@@ -4,3 +4,6 @@
 
 - name: Import users playbook
   ansible.builtin.import_playbook: playbooks/users.yml
+
+- name: Import samba playbook
+  ansible.builtin.import_playbook: playbooks/samba.yml

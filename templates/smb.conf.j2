@@ -1,0 +1,17 @@
+
+[global]
+   workgroup = {{ samba_workgroup }}
+   server string = {{ samba_server_string }}
+   security = user
+   map to guest = Never
+
+{% for share in samba_shares %}
+[{{ share.name }}]
+   path = {{ share.path }}
+   comment = {{ share.comment }}
+   browseable = {{ share.browseable }}
+   read only = {{ share.read_only }}
+   guest ok = {{ share.guest_ok }}
+   valid users = {{ share.valid_users }}
+
+{% endfor %}

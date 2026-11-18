@@ -1,0 +1,67 @@
+
+---
+- name: Configure Samba server
+  hosts: servers
+  become: true
+
+  tasks:
+    - name: Install Samba
+      ansible.builtin.package:
+        name: samba
+        state: present
+
+    - name: Create Samba-only user
+      ansible.builtin.user:
+        name: "{{ samba_user }}"
+        system: true
+        create_home: false
+        home: /nonexistent
+        shell: /sbin/nologin
+        state: present
+
+    - name: Set SELinux context for Samba directories
+      community.general.sefcontext:
+        target: "{{ item.path }}(/.*)?"
+        setype: samba_share_t
+        state: present
+      loop: "{{ samba_shares }}"
+
+    - name: Create shared directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ samba_user }}"
+        group: "{{ samba_user }}"
+        mode: "2770"
+        setype: samba_share_t
+      loop: "{{ samba_shares }}"
+
+    - name: Configure Samba
+      ansible.builtin.template:
+        src: ../templates/smb.conf.j2
+        dest: /etc/samba/smb.conf
+        owner: root
+        group: root
+        mode: "0644"
+        validate: "testparm -s %s"
+      notify: Restart Samba
+
+    - name: Allow Samba from TUL network
+      ansible.posix.firewalld:
+        zone: "{{ samba_firewall_zone }}"
+        service: "{{ samba_firewall_service }}"
+        permanent: true
+        immediate: true
+        state: enabled
+
+    - name: Enable and start Samba
+      ansible.builtin.service:
+        name: smb
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Restart Samba
+      ansible.builtin.service:
+        name: smb
+        state: restarted

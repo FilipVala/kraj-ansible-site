@@ -1,0 +1,22 @@
+
+---
+# Samba user
+samba_user: sambauser
+
+# Shared directories
+samba_shares:
+  - name: files
+    path: /srv/samba/files
+    comment: Shared files
+    browseable: "yes"
+    read_only: "no"
+    guest_ok: "no"
+    valid_users: sambauser
+
+# Firewall
+samba_firewall_zone: home
+samba_firewall_service: samba
+
+# Samba configuration
+samba_workgroup: WORKGROUP
+samba_server_string: Samba Server
