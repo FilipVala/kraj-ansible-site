@@ -1,0 +1,9 @@
+---
+nfs_export_path: /srv/nfs/share
+nfs_allowed_host: dol.nti.tul.cz
+nfs_mount_source: dol.nti.tul.cz:/srv/nfs/share
+nfs_mount_path: /mnt/nfs-dol
+nfs_firewall_zone: home
+
+nfs_client_package: nfs-utils
+nfs_client_mount_options: rw,_netdev,vers=4

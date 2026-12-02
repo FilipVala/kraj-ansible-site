@@ -1,0 +1,16 @@
+---
+- name: Prepare NFS client
+  hosts: kraj.nti.tul.cz
+  become: true
+
+  tasks:
+    - name: Install NFS client packages
+      ansible.builtin.dnf:
+        name: "{{ nfs_client_package }}"
+        state: present
+
+    - name: Create NFS mount directory
+      ansible.builtin.file:
+        path: "{{ nfs_mount_path }}"
+        state: directory
+        mode: "0755"

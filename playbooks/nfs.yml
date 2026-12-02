@@ -1,0 +1,47 @@
+
+---
+- name: Configure NFS server
+  hosts: kraj.nti.tul.cz
+  become: true
+
+  tasks:
+    - name: Install NFS server packages
+      ansible.builtin.dnf:
+        name: nfs-utils
+        state: present
+
+    - name: Create NFS shared directory
+      ansible.builtin.file:
+        path: "{{ nfs_export_path }}"
+        state: directory
+        owner: filip1
+        group: filip1
+        mode: "0775"
+
+    - name: Configure NFS export
+      ansible.builtin.lineinfile:
+        path: /etc/exports
+        line: "{{ nfs_export_path }} {{ nfs_allowed_host }}(rw,sync,no_subtree_check)"
+        state: present
+        create: true
+      notify: Reload NFS exports
+
+    - name: Allow NFS through firewall
+      ansible.posix.firewalld:
+        service: nfs
+        zone: "{{ nfs_firewall_zone }}"
+        permanent: true
+        immediate: true
+        state: enabled
+
+    - name: Enable and start NFS server
+      ansible.builtin.service:
+        name: nfs-server
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload NFS exports
+      ansible.builtin.command:
+        cmd: exportfs -ra
+      changed_when: true
